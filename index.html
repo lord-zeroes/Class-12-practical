@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class 12 Virtual Practical Lab — Physics &amp; Chemistry</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #0f172a;
+      color: #f1f5f9;
+    }
+    .lab-bench-bg {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.08), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.07), transparent 45%),
+        linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    }
+    .terminal-pin {
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .terminal-pin:hover {
+      filter: drop-shadow(0 0 6px #38bdf8);
+    }
+    .terminal-selected {
+      filter: drop-shadow(0 0 10px #facc15);
+    }
+    .wire-path {
+      cursor: pointer;
+      transition: stroke-width 0.15s ease, filter 0.15s ease;
+    }
+    .wire-path:hover {
+      stroke-width: 6;
+      filter: drop-shadow(0 0 6px rgba(248, 113, 113, 0.8));
+    }
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0.9; }
+      100% { transform: translateY(-75px) scale(1.2); opacity: 0; }
+    }
+    .bubble {
+      animation: bubbleRise 1.1s infinite ease-in;
+    }
+    @keyframes fumeDrift {
+      0% { transform: translateY(0) scale(0.8); opacity: 0.75; }
+      100% { transform: translateY(-70px) scale(1.6); opacity: 0; }
+    }
+    .fume {
+      animation: fumeDrift 2.2s infinite ease-out;
+    }
+    @keyframes flameFlicker {
+      0%, 100% { transform: scaleY(1) scaleX(1); }
+      50% { transform: scaleY(1.12) scaleX(0.92); }
+    }
+    .flame-anim {
+      transform-origin: center bottom;
+      animation: flameFlicker 0.28s infinite ease-in-out;
+    }
+    @keyframes dropFall {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(70px); opacity: 0; }
+    }
+    .drop-anim {
+      animation: dropFall 0.45s ease-in forwards;
+    }
+    .needle-transition {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      .no-print { display: none !important; }
+      .print-panel { display: block !important; background: #ffffff !important; color: #000000 !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="no-print sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-700/80 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <i data-lucide="flask-conical" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-white leading-tight">Class 12 Virtual Practical Lab</h1>
+          <p class="text-[11px] text-slate-400">CBSE / NCERT &amp; State Board Simulator</p>
+        </div>
+      </div>
+
+      <!-- Subject Tabs -->
+      <nav class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/70">
+        <button id="tab-physics" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-sky-600 text-white shadow">
+          <i data-lucide="zap" class="w-4 h-4"></i> Physics Lab
+        </button>
+        <button id="tab-chemistry" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white">
+          <i data-lucide="test-tube-2" class="w-4 h-4"></i> Chemistry Lab
+        </button>
+        <button id="tab-notebook" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i> Notebook &amp; Viva
+        </button>
+      </nav>
+
+      <!-- Mode & Sound Controls -->
+      <div class="flex items-center gap-2">
+        <button id="btn-mode-toggle" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 transition flex items-center gap-1.5" title="Switch between Practice Mode (hints) and Exam Mode (no hints)">
+          <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+          <span id="mode-label">Practice Mode</span>
+        </button>
+        <button id="btn-sound-toggle" class="p-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700 transition" title="Toggle Lab Sound Effects">
+          <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5">
+
+    <!-- ==================== PHYSICS LAB VIEW ==================== -->
+    <section id="view-physics" class="space-y-4">
+      <!-- Physics Toolbar -->
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold mr-1">Experiment:</span>
+          <button id="btn-exp-ohm" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-sky-600 text-white shadow transition">
+            1. Ohm's Law
+          </button>
+          <button id="btn-exp-bridge" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-700/80 text-slate-300 hover:text-white transition">
+            2. Meter Bridge
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-phys-autowire" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/90 hover:bg-indigo-500 text-white transition flex items-center gap-1.5">
+            <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Auto-Wire
+          </button>
+          <button id="btn-phys-clear-wires" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-200 transition flex items-center gap-1.5">
+            <i data-lucide="scissors" class="w-3.5 h-3.5"></i> Clear Wires
+          </button>
+          <button id="btn-phys-new-unknown" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600/90 hover:bg-amber-500 text-white transition flex items-center gap-1.5">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> New Unknown Coil
+          </button>
+        </div>
+      </div>
+
+      <!-- Physics Main Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Left: Interactive Apparatus Workbench -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="lab-bench-bg border border-slate-700/90 rounded-2xl p-3 sm:p-4 shadow-xl relative overflow-hidden">
+            <!-- Status Banner -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div id="phys-status-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="phys-status-text">Connect the wires between glowing terminals to complete the circuit.</span>
+              </div>
+              <div class="text-xs text-slate-400">
+                <span id="wire-count-label">0 wires connected</span> · Click a wire to remove
+              </div>
+            </div>
+
+            <!-- Interactive SVG Bench -->
+            <div class="w-full bg-slate-900/70 rounded-xl border border-slate-700/60 overflow-hidden">
+              <svg id="physics-svg" viewBox="0 0 820 460" class="w-full h-auto select-none block"></svg>
+            </div>
+
+            <!-- Live Apparatus Controls Bar -->
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-900/75 border border-slate-700/70 rounded-xl p-3">
+              <!-- Plug Key Control -->
+              <div class="flex flex-col justify-between bg-slate-800/70 rounded-lg p-2.5 border border-slate-700/60">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-semibold text-slate-300">One-Way Plug Key (K)</span>
+                  <span id="key-state-pill" class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">OPEN</span>
+                </div>
+                <button id="btn-toggle-key" class="w-full py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
+                  Insert Brass Plug
+                </button>
+              </div>
+
+              <!-- Battery Voltage Control -->
+              <div class="flex flex-col justify-between bg-slate-800/70 rounded-lg p-2.5 border border-slate-700/60">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-semibold text-slate-300">Battery Eliminator</span>
+                  <span id="battery-val-label" class="text-xs font-bold text-sky-400">6.0 V</span>
+                </div>
+                <input id="slider-battery" type="range" min="2" max="12" step="2" value="6" class="w-full accent-sky-500 cursor-pointer" />
+                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                  <span>2V</span><span>6V</span><span>12V</span>
+                </div>
+              </div>
+
+              <!-- Experiment-Specific Control (Rheostat OR Resistance Box + Jockey) -->
+              <div id="ctrl-ohm-rheostat" class="flex flex-col justify-between bg-slate-800/70 rounded-lg p-2.5 border border-slate-700/60">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-semibold text-slate-300">Rheostat Slider (Rh)</span>
+                  <span id="rheostat-val-label" class="text-xs font-bold text-emerald-400">10 Ω</span>
+                </div>
+                <input id="slider-rheostat" type="range" min="0" max="30" step="1" value="10" class="w-full accent-emerald-500 cursor-pointer" />
+                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                  <span>Min (0Ω)</span><span>Max (30Ω)</span>
+                </div>
+              </div>
+
+              <div id="ctrl-bridge-rbox" class="hidden flex-col justify-between bg-slate-800/70 rounded-lg p-2.5 border border-slate-700/60">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-semibold text-slate-300">Known Resistance Box (R)</span>
+                  <span id="rbox-val-label" class="text-xs font-bold text-amber-400">5 Ω</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1">
+                  <button data-rbox="2" class="rbox-btn py-1 rounded text-xs font-bold bg-slate-700 text-slate-200 hover:bg-amber-600 transition">2Ω</button>
+                  <button data-rbox="5" class="rbox-btn py-1 rounded text-xs font-bold bg-amber-600 text-white transition">5Ω</button>
+                  <button data-rbox="10" class="rbox-btn py-1 rounded text-xs font-bold bg-slate-700 text-slate-200 hover:bg-amber-600 transition">10Ω</button>
+                  <button data-rbox="15" class="rbox-btn py-1 rounded text-xs font-bold bg-slate-700 text-slate-200 hover:bg-amber-600 transition">15Ω</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Jockey Slider (Visible only for Meter Bridge) -->
+            <div id="ctrl-bridge-jockey" class="hidden mt-3 bg-slate-900/80 border border-emerald-500/30 rounded-xl p-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <span class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
+                  <i data-lucide="move-horizontal" class="w-4 h-4"></i> Slide Jockey Along 100 cm Wire to Find Null Point (G = 0)
+                </span>
+                <span id="jockey-pos-label" class="text-sm font-mono font-bold text-white bg-slate-800 px-2.5 py-0.5 rounded border border-slate-700">l = 50.0 cm</span>
+              </div>
+              <input id="slider-jockey" type="range" min="1" max="99" step="0.2" value="50" class="w-full accent-emerald-400 cursor-pointer" />
+              <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-0.5">
+                <span>0 cm (End A)</span><span>25 cm</span><span>50 cm</span><span>75 cm</span><span>100 cm (End B)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Digital Readouts, Hints, Observation Table & Submit -->
+        <div class="lg:col-span-4 space-y-4">
+          <!-- Live Meter Readout Card -->
+          <div class="bg-slate-800/85 border border-slate-700/80 rounded-2xl p-4 space-y-3">
+            <h2 class="text-sm font-bold text-white flex items-center justify-between">
+              <span class="flex items-center gap-2"><i data-lucide="gauge" class="w-4 h-4 text-sky-400"></i> Live Meter Readings</span>
+              <button id="btn-record-phys" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+                + Record Reading
+              </button>
+            </h2>
+
+            <div id="readout-ohm" class="grid grid-cols-2 gap-2.5">
+              <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3 text-center">
+                <div class="text-[11px] text-slate-400 uppercase font-semibold">Voltmeter (V)</div>
+                <div id="val-volt" class="text-2xl font-mono font-bold text-sky-400 mt-0.5">0.00 V</div>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3 text-center">
+                <div class="text-[11px] text-slate-400 uppercase font-semibold">Ammeter (I)</div>
+                <div id="val-amp" class="text-2xl font-mono font-bold text-emerald-400 mt-0.5">0.00 A</div>
+              </div>
+            </div>
+
+            <div id="readout-bridge" class="hidden grid-cols-2 gap-2.5">
+              <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3 text-center">
+                <div class="text-[11px] text-slate-400 uppercase font-semibold">Galvanometer (G)</div>
+                <div id="val-galv" class="text-2xl font-mono font-bold text-amber-400 mt-0.5">0.0 div</div>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3 text-center">
+                <div class="text-[11px] text-slate-400 uppercase font-semibold">Jockey (l / 100-l)</div>
+                <div id="val-lengths" class="text-lg font-mono font-bold text-emerald-400 mt-1">50.0 / 50.0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Practice Mode Wiring Hint -->
+          <div id="phys-hint-box" class="bg-sky-950/40 border border-sky-500/30 rounded-2xl p-3.5 text-xs text-sky-200 space-y-1.5">
+            <div class="font-bold text-sky-300 flex items-center gap-1.5">
+              <i data-lucide="lightbulb" class="w-4 h-4"></i> Wiring Guide (Practice Mode)
+            </div>
+            <p id="phys-hint-text" class="leading-relaxed text-slate-300"></p>
+          </div>
+
+          <!-- Observation Table -->
+          <div class="bg-slate-800/85 border border-slate-700/80 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Observation Table</h3>
+              <button id="btn-clear-phys-table" class="text-[11px] text-slate-400 hover:text-rose-400 transition">Clear</button>
+            </div>
+            <div class="overflow-x-auto max-h-40 overflow-y-auto rounded-lg border border-slate-700/70">
+              <table class="w-full text-xs text-left">
+                <thead id="phys-table-head" class="bg-slate-900 text-slate-400 sticky top-0"></thead>
+                <tbody id="phys-table-body" class="divide-y divide-slate-700/60 bg-slate-900/40"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Submit Calculated Unknown Resistance -->
+          <div class="bg-slate-800/85 border border-slate-700/80 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Submit Unknown Resistance</h3>
+            <div class="flex gap-2">
+              <input id="input-phys-answer" type="number" step="0.1" placeholder="e.g. 5.2 (Ω)" class="flex-1 bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500" />
+              <button id="btn-verify-phys" class="px-4 py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">
+                Verify
+              </button>
+            </div>
+            <div id="phys-verify-result" class="hidden text-xs rounded-lg p-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CHEMISTRY LAB VIEW ==================== -->
+    <section id="view-chemistry" class="hidden space-y-4">
+      <!-- Chemistry Toolbar -->
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-700 px-3 py-1.5 rounded-xl">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="text-xs font-bold text-white" id="chem-salt-label">Unknown Salt Sample #1</span>
+          </div>
+          <span id="chem-appearance-badge" class="text-xs text-slate-300 bg-slate-700/70 px-2.5 py-1 rounded-lg">Appearance: White Crystalline</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-chem-new-salt" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600/90 hover:bg-amber-500 text-white transition flex items-center gap-1.5">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> New Unknown Salt
+          </button>
+          <button id="btn-chem-wash" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600/90 hover:bg-sky-500 text-white transition flex items-center gap-1.5">
+            <i data-lucide="droplets" class="w-3.5 h-3.5"></i> Wash Test Tube
+          </button>
+        </div>
+      </div>
+
+      <!-- Chemistry Main Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Left: Visual Wet-Lab Bench (Test Tube + Burner + Tools) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="lab-bench-bg border border-slate-700/90 rounded-2xl p-4 shadow-xl flex flex-col items-center">
+            <div class="w-full flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Reaction Test Tube</span>
+              <span id="tube-contents-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Empty Tube</span>
+            </div>
+
+            <!-- Interactive Chemistry SVG -->
+            <div class="w-full max-w-sm bg-slate-900/75 rounded-xl border border-slate-700/60 p-2">
+              <svg id="chemistry-svg" viewBox="0 0 340 340" class="w-full h-auto block select-none">
+                <defs>
+                  <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="rgba(255,255,255,0.22)" />
+                    <stop offset="25%" stop-color="rgba(255,255,255,0.04)" />
+                    <stop offset="85%" stop-color="rgba(255,255,255,0.03)" />
+                    <stop offset="100%" stop-color="rgba(255,255,255,0.18)" />
+                  </linearGradient>
+                  <clipPath id="tubeClip">
+                    <path d="M135 55 L135 205 A35 35 0 0 0 205 205 L205 55 Z" />
+                  </clipPath>
+                </defs>
+
+                <!-- Stand Clamp -->
+                <rect x="36" y="40" width="10" height="275" rx="3" fill="#475569" />
+                <rect x="20" y="305" width="90" height="12" rx="4" fill="#334155" />
+                <rect x="46" y="102" width="89" height="8" rx="3" fill="#64748b" />
+                <rect x="128" y="96" width="12" height="20" rx="3" fill="#94a3b8" />
+
+                <!-- Fumes Layer (above tube) -->
+                <g id="svg-fumes"></g>
+
+                <!-- Dropper Animation Layer -->
+                <g id="svg-drops"></g>
+
+                <!-- Test Tube Interior (Clipped) -->
+                <g clip-path="url(#tubeClip)">
+                  <!-- Liquid Layer -->
+                  <rect id="svg-liquid" x="130" y="240" width="80" height="0" fill="rgba(186, 230, 253, 0.35)" style="transition: all 0.5s ease;" />
+                  <!-- Brown Ring Layer (Nitrate Confirmatory) -->
+                  <rect id="svg-brown-ring" x="130" y="168" width="80" height="9" fill="#78350f" opacity="0" style="transition: opacity 0.6s ease;" />
+                  <!-- Solid Salt Mound -->
+                  <path id="svg-salt-mound" d="M140 240 Q170 218 200 240 Z" fill="#f8fafc" opacity="0" style="transition: all 0.4s ease;" />
+                  <!-- Precipitate Layer -->
+                  <path id="svg-precipitate" d="M135 240 Q170 212 205 240 L205 245 L135 245 Z" fill="#ffffff" opacity="0" style="transition: all 0.6s ease;" />
+                  <!-- Bubbles Layer -->
+                  <g id="svg-bubbles"></g>
+                </g>
+
+                <!-- Test Tube Glass Outline -->
+                <path d="M135 55 L135 205 A35 35 0 0 0 205 205 L205 55" fill="url(#glassShine)" stroke="#cbd5e1" stroke-width="3" />
+                <ellipse cx="170" cy="55" rx="36" ry="5" fill="none" stroke="#e2e8f0" stroke-width="3" />
+
+                <!-- Flame Test Loop (hidden unless active) -->
+                <g id="svg-flame-wire" opacity="0" style="transition: opacity 0.3s;">
+                  <line x1="280" y1="255" x2="178" y2="265" stroke="#94a3b8" stroke-width="3" />
+                  <circle cx="174" cy="265" r="4" fill="none" stroke="#e2e8f0" stroke-width="2" />
+                </g>
+
+                <!-- Bunsen Burner -->
+                <g id="svg-burner" transform="translate(170, 275)">
+                  <!-- Animated Flame -->
+                  <g id="svg-flame" opacity="0" style="transition: opacity 0.25s;">
+                    <path id="svg-flame-outer" class="flame-anim" d="M0 0 C-18 -14 -14 -38 0 -55 C14 -38 18 -14 0 0 Z" fill="#38bdf8" opacity="0.85" />
+                    <path id="svg-flame-inner" class="flame-anim" d="M0 -2 C-8 -10 -7 -24 0 -34 C7 -24 8 -10 0 -2 Z" fill="#bae6fd" />
+                  </g>
+                  <!-- Burner Tube & Base -->
+                  <rect x="-8" y="0" width="16" height="34" rx="2" fill="#64748b" />
+                  <rect x="-24" y="34" width="48" height="10" rx="4" fill="#475569" />
+                  <circle cx="0" cy="24" r="3" fill="#0f172a" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- Basic Lab Tools Row -->
+            <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+              <button id="btn-add-salt" class="py-2 px-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex flex-col items-center gap-1">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Add Salt
+              </button>
+              <button id="btn-add-water" class="py-2 px-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition flex flex-col items-center gap-1">
+                <i data-lucide="droplet" class="w-4 h-4"></i> + Water (O.S.)
+              </button>
+              <button id="btn-toggle-burner" class="py-2 px-2 rounded-xl text-xs font-semibold bg-orange-600/80 hover:bg-orange-500 text-white transition flex flex-col items-center gap-1">
+                <i data-lucide="flame" class="w-4 h-4"></i> <span id="burner-btn-text">Heat Tube</span>
+              </button>
+              <button id="btn-flame-test" class="py-2 px-2 rounded-xl text-xs font-semibold bg-purple-600/85 hover:bg-purple-500 text-white transition flex flex-col items-center gap-1">
+                <i data-lucide="zap" class="w-4 h-4"></i> Flame Test
+              </button>
+            </div>
+          </div>
+
+          <!-- Latest Observation Highlight -->
+          <div id="chem-latest-obs" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
+            <div class="text-xs uppercase tracking-wider font-bold text-sky-400 mb-1">Real-Time Observation</div>
+            <p id="chem-obs-text" class="text-sm text-slate-200 leading-relaxed">
+              Start by clicking <strong>Add Salt</strong> to put a pinch of the unknown salt into the test tube, then add reagents or heat it.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Reagent Shelf, Log & Salt Identification -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Reagent Shelf -->
+          <div class="bg-slate-800/85 border border-slate-700/80 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="flask-round" class="w-4 h-4 text-emerald-400"></i> Reagent Shelf (Click Dropper to Add)
+              </h2>
+              <span class="text-[11px] text-slate-400">Wash tube between tests</span>
+            </div>
+
+            <div>
+              <div class="text-[11px] uppercase tracking-wider font-semibold text-amber-300 mb-1.5">Acid Radical (Anion) Reagents</div>
+              <div id="anion-reagents-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
+
+            <div>
+              <div class="text-[11px] uppercase tracking-wider font-semibold text-sky-300 mb-1.5">Basic Radical (Cation) Reagents</div>
+              <div id="cation-reagents-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Practice Mode Hint -->
+          <div id="chem-hint-box" class="bg-emerald-950/35 border border-emerald-500/30 rounded-2xl p-3.5 text-xs text-emerald-200 space-y-1">
+            <div class="font-bold text-emerald-300 flex items-center gap-1.5">
+              <i data-lucide="lightbulb" class="w-4 h-4"></i> Systematic Analysis Tip (Practice Mode)
+            </div>
+            <p class="text-slate-300 leading-relaxed">
+              1) Test dry salt with <strong>dil. H₂SO₄</strong> (checks CO₃²⁻) and <strong>conc. H₂SO₄</strong> (checks Cl⁻, NO₃⁻). 2) Prepare Original Solution (Salt + Water) and test with <strong>BaCl₂</strong> (SO₄²⁻), <strong>AgNO₃</strong> (Cl⁻), or <strong>FeSO₄ + conc. H₂SO₄</strong> (Brown Ring for NO₃⁻). 3) Run <strong>NaOH</strong>, <strong>NH₄OH</strong>, <strong>Flame Test</strong>, and confirmatory cation drops!
+            </p>
+          </div>
+
+          <!-- Observation History -->
+          <div class="bg-slate-800/85 border border-slate-700/80 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Test Log (Recorded Automatically)</h3>
+              <button id="btn-clear-chem-log" class="text-[11px] text-slate-400 hover:text-rose-400 transition">Clear Log</button>
+            </div>
+            <div id="chem-log-list" class="max-h-36 overflow-y-auto space-y-1.5 text-xs pr-1">
+              <div class="text-slate-500 italic">No tests performed yet.</div>
+            </div>
+          </div>
+
+          <!-- Submit Salt Identification -->
+          <div class="bg-slate-800/85 border border-slate-700/80 rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Identify the Unknown Salt</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <select id="select-cation" class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500">
+                <option value="">Select Cation (+)</option>
+                <option value="NH4+">NH₄⁺ (Ammonium)</option>
+                <option value="Pb2+">Pb²⁺ (Lead)</option>
+                <option value="Cu2+">Cu²⁺ (Copper)</option>
+                <option value="Al3+">Al³⁺ (Aluminium)</option>
+                <option value="Zn2+">Zn²⁺ (Zinc)</option>
+                <option value="Ba2+">Ba²⁺ (Barium)</option>
+                <option value="Ca2+">Ca²⁺ (Calcium)</option>
+              </select>
+              <select id="select-anion" class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500">
+                <option value="">Select Anion (−)</option>
+                <option value="Cl-">Cl⁻ (Chloride)</option>
+                <option value="NO3-">NO₃⁻ (Nitrate)</option>
+                <option value="SO4^2-">SO₄²⁻ (Sulphate)</option>
+                <option value="CO3^2-">CO₃²⁻ (Carbonate)</option>
+              </select>
+              <button id="btn-verify-salt" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+                Submit Salt
+              </button>
+            </div>
+            <div id="chem-verify-result" class="hidden text-xs rounded-lg p-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== NOTEBOOK & VIVA VIEW ==================== -->
+    <section id="view-notebook" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Left: Practical Record & V-I Graph -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="print-panel bg-slate-800/85 border border-slate-700/80 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">Practical Record &amp; V–I Graph</h2>
+                <p class="text-xs text-slate-400">Your recorded Physics readings &amp; Chemistry observations</p>
+              </div>
+              <button id="btn-print-record" class="no-print px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Record
+              </button>
+            </div>
+
+            <!-- V-I Chart Container -->
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-2">Ohm's Law: Voltage (V) vs. Current (I) Graph</h3>
+              <div class="relative h-64 bg-slate-900/80 rounded-xl p-3 border border-slate-700/70">
+                <canvas id="vi-chart"></canvas>
+              </div>
+            </div>
+
+            <!-- Summary of Saved Chemistry Observations -->
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">Chemistry Salt Analysis Summary</h3>
+              <div id="notebook-chem-summary" class="bg-slate-900/70 border border-slate-700/70 rounded-xl p-3 text-xs text-slate-300 space-y-1.5 max-h-52 overflow-y-auto">
+                <p class="text-slate-500 italic">Perform tests in the Chemistry Lab to populate your record here.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Class 12 Viva Voce Exam -->
+        <div class="lg:col-span-5 no-print">
+          <div class="bg-slate-800/85 border border-slate-700/80 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="award" class="w-5 h-5 text-amber-400"></i> Class 12 Viva Voce
+                </h2>
+                <p class="text-xs text-slate-400">Physics &amp; Chemistry Practical Examiner Questions</p>
+              </div>
+              <span id="viva-score-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Score: 0 / 8</span>
+            </div>
+
+            <div id="viva-questions-container" class="space-y-3 max-h-[520px] overflow-y-auto pr-1"></div>
+
+            <button id="btn-reset-viva" class="w-full py-2 rounded-xl text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
+              Reset Viva Quiz
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==================== AUDIO SYNTHESIZER (WEB AUDIO API) ====================
+    let soundEnabled = true;
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.08) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+    function playFizz() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const bufferSize = ctx.sampleRate * 0.45;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.15;
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 2600;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start();
+    }
+
+    // ==================== TOAST HELPER ====================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-800 border-sky-500/50 text-sky-200',
+        success: 'bg-emerald-950 border-emerald-500/60 text-emerald-200',
+        warn: 'bg-amber-950 border-amber-500/60 text-amber-200',
+        error: 'bg-rose-950 border-rose-500/60 text-rose-200'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    // ==================== GLOBAL APP STATE ====================
+    const state = {
+      activeTab: 'physics',
+      examMode: false,
+      physics: {
+        experiment: 'ohm', // 'ohm' | 'bridge'
+        wires: [], // [{from, to, color}]
+        selectedTerminal: null,
+        keyClosed: false,
+        voltage: 6,
+        rheostat: 10,
+        rBox: 5,
+        jockeyPos: 50.0,
+        unknownOhm: 5.4,
+        unknownBridge: 6.5,
+        ohmReadings: [],
+        bridgeReadings: [],
+        circuitValid: false,
+        circuitMessage: '',
+        currentV: 0,
+        currentI: 0,
+        galvDeflection: 0
+      },
+      chemistry: {
+        saltIndex: 0,
+        hasSalt: false,
+        hasWater: false,
+        reagentsAdded: [],
+        isHeating: false,
+        flameTestActive: false,
+        logs: []
+      },
+      viva: {
+        answers: {}
+      }
+    };
+
+    // ==================== PHYSICS ENGINE ====================
+    const OHM_TERMINALS = {
+      B_pos: { x: 92, y: 120, label: '+', color: '#ef4444' },
+      B_neg: { x: 142, y: 120, label: '−', color: '#38bdf8' },
+      K_1:   { x: 245, y: 120, label: 'K1', color: '#facc15' },
+      K_2:   { x: 315, y: 120, label: 'K2', color: '#facc15' },
+      Rh_1:  { x: 440, y: 120, label: 'Rh1', color: '#facc15' },
+      Rh_2:  { x: 585, y: 120, label: 'Rh2', color: '#facc15' },
+      A_pos: { x: 678, y: 168, label: '+', color: '#ef4444' },
+      A_neg: { x: 742, y: 168, label: '−', color: '#38bdf8' },
+      R_1:   { x: 470, y: 310, label: 'R1', color: '#facc15' },
+      R_2:   { x: 610, y: 310, label: 'R2', color: '#facc15' },
+      V_pos: { x: 205, y: 355, label: '+', color: '#ef4444' },
+      V_neg: { x: 270, y: 355, label: '−', color: '#38bdf8' }
+    };
+
+    const BRIDGE_TERMINALS = {
+      B_pos: { x: 115, y: 112, label: '+', color: '#ef4444' },
+      B_neg: { x: 165, y: 112, label: '−', color: '#38bdf8' },
+      K_1:   { x: 275, y: 112, label: 'K1', color: '#facc15' },
+      K_2:   { x: 345, y: 112, label: 'K2', color: '#facc15' },
+      G_1:   { x: 560, y: 118, label: 'G1', color: '#facc15' },
+      G_2:   { x: 625, y: 118, label: 'G2', color: '#facc15' },
+      A_end: { x: 105, y: 345, label: 'A', color: '#ef4444' },
+      B_end: { x: 715, y: 345, label: 'B', color: '#38bdf8' },
+      C_mid: { x: 410, y: 245, label: 'C', color: '#facc15' },
+      J_pin: { x: 410, y: 375, label: 'J', color: '#34d399' }
+    };
+
+    function getTerminals() {
+      if (state.physics.experiment === 'ohm') return OHM_TERMINALS;
+      // Dynamically position Jockey pin along wire (x from 115 to 705)
+      const jx = 115 + (state.physics.jockeyPos / 100) * 590;
+      return {
+        ...BRIDGE_TERMINALS,
+        J_pin: { x: jx, y: 382, label: 'J', color: '#34d399' }
+      };
+    }
+
+    // Union-Find helper to check electrical node connectivity
+    function buildNodeGroups(wires) {
+      const parent = {};
+      function find(a) {
+        if (!parent[a]) parent[a] = a;
+        return parent[a] === a ? a : (parent[a] = find(parent[a]));
+      }
+      function union(a, b) {
+        const ra = find(a), rb = find(b);
+        if (ra !== rb) parent[ra] = rb;
+      }
+      wires.forEach(w => union(w.from, w.to));
+      return {
+        connected: (a, b) => find(a) === find(b),
+        sameDirect: (a, b) => wires.some(w => (w.from === a && w.to === b) || (w.from === b && w.to === a))
+      };
+    }
+
+    function evaluatePhysicsCircuit() {
+      const p = state.physics;
+      const g = buildNodeGroups(p.wires);
+
+      if (p.experiment === 'ohm') {
+        // Check if battery shorted directly
+        if (g.connected('B_pos', 'B_neg')) {
+          p.circuitValid = false;
+          p.currentV = 0; p.currentI = 0;
+          p.circuitMessage = 'Short circuit detected across Battery! Remove the direct wire between + and −.';
+          return;
+        }
+        // Standard series loop: B_pos -> A_pos, A_neg -> R_1, R_2 -> Rh_1, Rh_2 -> K_1, K_2 -> B_neg (flexible order of series elements)
+        // Check that every series component has both terminals wired to distinct nodes and forms a single closed loop with B, K, Rh, A, R
+        const seriesComps = [
+          ['B_pos', 'B_neg'],
+          ['K_1', 'K_2'],
+          ['Rh_1', 'Rh_2'],
+          ['A_pos', 'A_neg'],
+          ['R_1', 'R_2']
+        ];
+        // Build graph of components connected via wire-nodes
+        const nodeMap = {};
+        const terminals = Object.keys(OHM_TERMINALS);
+        const uf = {};
+        const find = x => (uf[x] === undefined ? (uf[x] = x) : uf[x] === x ? x : (uf[x] = find(uf[x])));
+        p.wires.forEach(w => {
+          const ra = find(w.from), rb = find(w.to);
+          if (ra !== rb) uf[ra] = rb;
+        });
+
+        // Verify each series component connects two different nodes
+        let allWired = true;
+        const adj = {};
+        seriesComps.forEach(([t1, t2], idx) => {
+          const n1 = find(t1), n2 = find(t2);
+          if (n1 === n2) allWired = false;
+          if (!adj[n1]) adj[n1] = [];
+          if (!adj[n2]) adj[n2] = [];
+          adj[n1].push({ to: n2, comp: idx });
+          adj[n2].push({ to: n1, comp: idx });
+        });
+
+        // For a pure single series loop of 5 components, there must be exactly 5 unique nodes each of degree 2 (ignoring voltmeter)
+        const nodes = Object.keys(adj);
+        let isSeriesLoop = allWired && nodes.length === 5 && nodes.every(n => adj[n].length === 2);
+        // Also verify connectivity across all 5 nodes
+        if (isSeriesLoop) {
+          const visited = new Set([nodes[0]]);
+          const q = [nodes[0]];
+          while (q.length) {
+            const cur = q.shift();
+            adj[cur].forEach(e => {
+              if (!visited.has(e.to)) { visited.add(e.to); q.push(e.to); }
+            });
+          }
+          if (visited.size !== 5) isSeriesLoop = false;
+        }
+
+        // Check Voltmeter in parallel across R_1 and R_2
+        const vParallel = (find('V_pos') === find('R_1') && find('V_neg') === find('R_2')) ||
+                          (find('V_pos') === find('R_2') && find('V_neg') === find('R_1'));
+
+        if (!isSeriesLoop) {
+          p.circuitValid = false;
+          p.currentV = 0; p.currentI = 0;
+          p.circuitMessage = 'Incomplete series loop: connect Battery, Key, Rheostat, Ammeter, and Unknown Coil in one closed loop.';
+          return;
+        }
+        if (!vParallel) {
+          p.circuitValid = false;
+          p.currentV = 0; p.currentI = 0;
+          p.circuitMessage = 'Series loop looks good! Now connect the Voltmeter (+ and −) in parallel across R1 and R2.';
+          return;
+        }
+        if (!p.keyClosed) {
+          p.circuitValid = true;
+          p.currentV = 0; p.currentI = 0;
+          p.circuitMessage = 'Circuit wired correctly! Insert the Brass Plug in Key (K) to start current flow.';
+          return;
+        }
+
+        // Valid & Key Closed!
+        p.circuitValid = true;
+        const totalR = p.unknownOhm + p.rheostat;
+        const I = p.voltage / totalR;
+        const V = I * p.unknownOhm;
+        p.currentI = Math.min(3.0, I);
+        p.currentV = Math.min(12.0, V);
+        p.circuitMessage = 'Circuit Active! Adjust Rheostat or Battery and click "+ Record Reading".';
+      } else {
+        // METER BRIDGE VALIDATION
+        const uf = {};
+        const find = x => (uf[x] === undefined ? (uf[x] = x) : uf[x] === x ? x : (uf[x] = find(uf[x])));
+        p.wires.forEach(w => {
+          const ra = find(w.from), rb = find(w.to);
+          if (ra !== rb) uf[ra] = rb;
+        });
+
+        if (find('B_pos') === find('B_neg')) {
+          p.circuitValid = false;
+          p.galvDeflection = 0;
+          p.circuitMessage = 'Short circuit across Battery! Remove wire between + and −.';
+          return;
+        }
+
+        // Primary loop: B + K across A_end and B_end
+        const loopComps = [['B_pos', 'B_neg'], ['K_1', 'K_2'], ['A_end', 'B_end']];
+        let loopOk = true;
+        const adj = {};
+        loopComps.forEach(([t1, t2]) => {
+          const n1 = find(t1), n2 = find(t2);
+          if (n1 === n2) loopOk = false;
+          if (!adj[n1]) adj[n1] = [];
+          if (!adj[n2]) adj[n2] = [];
+          adj[n1].push(n2);
+          adj[n2].push(n1);
+        });
+        const nodes = Object.keys(adj);
+        let primaryOk = loopOk && nodes.length === 3 && nodes.every(n => adj[n].length === 2);
+
+        // Galvanometer between C_mid and J_pin
+        const galvOk = (find('G_1') === find('C_mid') && find('G_2') === find('J_pin')) ||
+                       (find('G_2') === find('C_mid') && find('G_1') === find('J_pin'));
+
+        if (!primaryOk) {
+          p.circuitValid = false;
+          p.galvDeflection = 0;
+          p.circuitMessage = 'Connect Battery (+) → End A, End B → Key (K1), and Key (K2) → Battery (−).';
+          return;
+        }
+        if (!galvOk) {
+          p.circuitValid = false;
+          p.galvDeflection = 0;
+          p.circuitMessage = 'Power circuit ready! Now connect Galvanometer (G1, G2) between Center (C) and Jockey (J).';
+          return;
+        }
+        if (!p.keyClosed) {
+          p.circuitValid = true;
+          p.galvDeflection = 0;
+          p.circuitMessage = 'Bridge wired correctly! Insert the Brass Plug in Key (K) to begin finding the null point.';
+          return;
+        }
+
+        // Active Meter Bridge
+        p.circuitValid = true;
+        const trueL = (100 * p.rBox) / (p.rBox + p.unknownBridge);
+        const diff = p.jockeyPos - trueL;
+        // Deflection proportional to diff, scaled by voltage
+        const rawDefl = Math.max(-30, Math.min(30, diff * 1.15 * (p.voltage / 6)));
+        p.galvDeflection = Math.abs(diff) < 0.35 ? 0 : rawDefl;
+
+        if (p.galvDeflection === 0) {
+          p.circuitMessage = `Null Point Found at l = ${p.jockeyPos.toFixed(1)} cm! Click "+ Record Reading".`;
+        } else {
+          p.circuitMessage = `Slide the Jockey ${diff > 0 ? 'LEFT (←)' : 'RIGHT (→)'} until Galvanometer reads 0.0 div.`;
+        }
+      }
+    }
+
+    function renderPhysicsBench() {
+      evaluatePhysicsCircuit();
+      const p = state.physics;
+      const svg = document.getElementById('physics-svg');
+      const terms = getTerminals();
+
+      let html = '';
+
+      if (p.experiment === 'ohm') {
+        // Draw Ohm's Law Apparatus
+        // Battery Eliminator
+        html += `
+          <g>
+            <rect x="55" y="45" width="125" height="90" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <rect x="67" y="55" width="101" height="24" rx="4" fill="#0f172a"/>
+            <text x="117" y="71" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">BATTERY ${p.voltage}V</text>
+            <text x="92" y="105" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700">+</text>
+            <text x="142" y="105" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">−</text>
+          </g>
+        `;
+        // One-Way Plug Key
+        html += `
+          <g id="svg-plug-key" style="cursor:pointer;">
+            <rect x="225" y="65" width="110" height="70" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <text x="280" y="83" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="600">PLUG KEY (K)</text>
+            <rect x="242" y="96" width="28" height="14" rx="2" fill="#d97706"/>
+            <rect x="290" y="96" width="28" height="14" rx="2" fill="#d97706"/>
+            ${p.keyClosed
+              ? `<circle cx="280" cy="103" r="10" fill="#facc15" stroke="#fef08a" stroke-width="2"/><text x="280" y="106" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="800">ON</text>`
+              : `<circle cx="280" cy="103" r="9" fill="#0f172a" stroke="#64748b" stroke-dasharray="2,2"/>`
+            }
+          </g>
+        `;
+        // Rheostat
+        const rhSlideX = 455 + (p.rheostat / 30) * 115;
+        html += `
+          <g>
+            <rect x="415" y="48" width="195" height="86" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <text x="512" y="65" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">RHEOSTAT (${p.rheostat} Ω)</text>
+            <rect x="445" y="80" width="135" height="22" rx="4" fill="#334155" stroke="#64748b"/>
+            ${Array.from({length: 14}, (_, i) => `<line x1="${452 + i*9.5}" y1="80" x2="${452 + i*9.5}" y2="102" stroke="#94a3b8" stroke-width="1.5"/>`).join('')}
+            <line x1="440" y1="73" x2="585" y2="73" stroke="#cbd5e1" stroke-width="3"/>
+            <rect x="${rhSlideX - 9}" y="67" width="18" height="18" rx="3" fill="#10b981" stroke="#a7f3d0" stroke-width="1.5"/>
+          </g>
+        `;
+        // Ammeter Dial
+        const ampAngle = -60 + (p.currentI / 3.0) * 120;
+        html += `
+          <g>
+            <rect x="645" y="50" width="130" height="132" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <circle cx="710" cy="105" r="42" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+            <path d="M 676 122 A 38 38 0 0 1 744 122" fill="none" stroke="#334155" stroke-width="4"/>
+            <text x="710" y="92" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">A</text>
+            <text x="710" y="138" text-anchor="middle" fill="#94a3b8" font-size="9">0 - 3 A</text>
+            <g transform="translate(710, 122) rotate(${ampAngle})" class="needle-transition">
+              <line x1="0" y1="0" x2="0" y2="-34" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="4" fill="#e2e8f0"/>
+            </g>
+          </g>
+        `;
+        // Unknown Resistance Coil
+        html += `
+          <g>
+            <rect x="445" y="250" width="190" height="82" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="2"/>
+            <text x="540" y="270" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">UNKNOWN COIL (R)</text>
+            <path d="M 470 310 L 490 310 L 498 294 L 510 324 L 522 294 L 534 324 L 546 294 L 558 324 L 570 294 L 582 324 L 590 310 L 610 310" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linejoin="round"/>
+          </g>
+        `;
+        // Voltmeter Dial
+        const voltAngle = -60 + (p.currentV / 12.0) * 120;
+        html += `
+          <g>
+            <rect x="172" y="236" width="132" height="132" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <circle cx="238" cy="291" r="42" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+            <path d="M 204 308 A 38 38 0 0 1 272 308" fill="none" stroke="#334155" stroke-width="4"/>
+            <text x="238" y="278" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">V</text>
+            <text x="238" y="324" text-anchor="middle" fill="#94a3b8" font-size="9">0 - 12 V</text>
+            <g transform="translate(238, 308) rotate(${voltAngle})" class="needle-transition">
+              <line x1="0" y1="0" x2="0" y2="-34" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="4" fill="#e2e8f0"/>
+            </g>
+          </g>
+        `;
+      } else {
+        // METER BRIDGE APPARATUS
+        // Battery
+        html += `
+          <g>
+            <rect x="75" y="40" width="130" height="86" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <rect x="87" y="50" width="106" height="22" rx="4" fill="#0f172a"/>
+            <text x="140" y="65" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">BATTERY ${p.voltage}V</text>
+            <text x="115" y="98" text-anchor="middle" fill="#f87171" font-size="11" font-weight="700">+</text>
+            <text x="165" y="98" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">−</text>
+          </g>
+        `;
+        // Plug Key
+        html += `
+          <g id="svg-plug-key" style="cursor:pointer;">
+            <rect x="255" y="55" width="110" height="70" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <text x="310" y="73" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="600">PLUG KEY (K)</text>
+            <rect x="272" y="86" width="28" height="14" rx="2" fill="#d97706"/>
+            <rect x="320" y="86" width="28" height="14" rx="2" fill="#d97706"/>
+            ${p.keyClosed
+              ? `<circle cx="310" cy="93" r="10" fill="#facc15" stroke="#fef08a" stroke-width="2"/><text x="310" y="96" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="800">ON</text>`
+              : `<circle cx="310" cy="93" r="9" fill="#0f172a" stroke="#64748b" stroke-dasharray="2,2"/>`
+            }
+          </g>
+        `;
+        // Galvanometer
+        const galvAngle = (p.galvDeflection / 30) * 55;
+        const nullGlow = p.circuitValid && p.keyClosed && p.galvDeflection === 0;
+        html += `
+          <g>
+            <rect x="525" y="25" width="136" height="106" rx="12" fill="#1e293b" stroke="${nullGlow ? '#10b981' : '#475569'}" stroke-width="${nullGlow ? 3 : 2}"/>
+            <circle cx="593" cy="70" r="34" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+            <text x="593" y="54" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800">G</text>
+            <text x="568" y="86" text-anchor="middle" fill="#94a3b8" font-size="8">-30</text>
+            <text x="593" y="44" text-anchor="middle" fill="#34d399" font-size="8">0</text>
+            <text x="618" y="86" text-anchor="middle" fill="#94a3b8" font-size="8">+30</text>
+            <g transform="translate(593, 86) rotate(${galvAngle})" class="needle-transition">
+              <line x1="0" y1="0" x2="0" y2="-30" stroke="${nullGlow ? '#34d399' : '#f59e0b'}" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="3.5" fill="#e2e8f0"/>
+            </g>
+          </g>
+        `;
+        // Meter Bridge Wooden Board
+        html += `
+          <g>
+            <rect x="70" y="210" width="680" height="190" rx="12" fill="#451a03" stroke="#92400e" stroke-width="2.5"/>
+            <!-- Copper L-strips -->
+            <path d="M95 355 L95 235 L200 235 L200 255 L115 255 L115 355 Z" fill="#d97706" stroke="#f59e0b"/>
+            <path d="M725 355 L725 235 L620 235 L620 255 L705 255 L705 355 Z" fill="#d97706" stroke="#f59e0b"/>
+            <!-- Center Copper Strip -->
+            <rect x="330" y="235" width="160" height="20" rx="3" fill="#d97706" stroke="#f59e0b"/>
+
+            <!-- Left Gap: Known Resistance Box (R) -->
+            <rect x="210" y="220" width="110" height="46" rx="6" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+            <text x="265" y="239" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="700">RES. BOX (R)</text>
+            <text x="265" y="256" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="800">${p.rBox} Ω</text>
+            <line x1="200" y1="245" x2="210" y2="245" stroke="#fbbf24" stroke-width="3"/>
+            <line x1="320" y1="245" x2="330" y2="245" stroke="#fbbf24" stroke-width="3"/>
+
+            <!-- Right Gap: Unknown Resistance Coil (X) -->
+            <rect x="500" y="220" width="110" height="46" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="555" y="239" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="700">UNKNOWN (X)</text>
+            <text x="555" y="256" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800">? Ω</text>
+            <line x1="490" y1="245" x2="500" y2="245" stroke="#38bdf8" stroke-width="3"/>
+            <line x1="610" y1="245" x2="620" y2="245" stroke="#38bdf8" stroke-width="3"/>
+
+            <!-- Meter Scale Ruler -->
+            <rect x="115" y="318" width="590" height="24" rx="2" fill="#fef3c7" stroke="#b45309"/>
+            ${Array.from({length: 11}, (_, i) => {
+              const x = 115 + i * 59;
+              return `<line x1="${x}" y1="318" x2="${x}" y2="328" stroke="#78350f" stroke-width="1.5"/>
+                      <text x="${x}" y="338" text-anchor="middle" fill="#78350f" font-size="9" font-weight="700">${i*10}</text>`;
+            }).join('')}
+
+            <!-- Constantan Resistance Wire (100 cm) -->
+            <line x1="105" y1="352" x2="715" y2="352" stroke="#e2e8f0" stroke-width="3"/>
+
+            <!-- Jockey Pointer -->
+            <g transform="translate(${terms.J_pin.x}, 352)">
+              <polygon points="0,0 -7,16 7,16" fill="#10b981" stroke="#a7f3d0" stroke-width="1.5"/>
+              <rect x="-12" y="16" width="24" height="22" rx="4" fill="#065f46" stroke="#34d399"/>
+            </g>
+          </g>
+        `;
+      }
+
+      // Draw Connected Wires (Curved Cubic Beziers)
+      p.wires.forEach((w, idx) => {
+        const a = terms[w.from], b = terms[w.to];
+        if (!a || !b) return;
+        const midX = (a.x + b.x) / 2;
+        const sag = Math.min(55, Math.hypot(b.x - a.x, b.y - a.y) * 0.18 + 18);
+        const midY = (a.y + b.y) / 2 + sag;
+        html += `<path data-wire-idx="${idx}" d="M ${a.x} ${a.y} Q ${midX} ${midY} ${b.x} ${b.y}" fill="none" stroke="${w.color}" stroke-width="4" stroke-linecap="round" class="wire-path"/>`;
+      });
+
+      // Draw Terminal Pins on top
+      Object.entries(terms).forEach(([id, t]) => {
+        const isSel = p.selectedTerminal === id;
+        html += `
+          <g data-terminal="${id}" class="terminal-pin ${isSel ? 'terminal-selected' : ''}">
+            <circle cx="${t.x}" cy="${t.y}" r="${isSel ? 12 : 9}" fill="#0f172a" stroke="${isSel ? '#facc15' : t.color}" stroke-width="${isSel ? 3 : 2.5}"/>
+            <circle cx="${t.x}" cy="${t.y}" r="4" fill="${t.color}"/>
+            <text x="${t.x}" y="${t.y + 22}" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="700">${t.label}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+
+      // Update UI Readouts & Status
+      document.getElementById('wire-count-label').textContent = `${p.wires.length} wire${p.wires.length === 1 ? '' : 's'} connected`;
+      document.getElementById('phys-status-text').textContent = p.circuitMessage;
+      const badge = document.getElementById('phys-status-badge');
+      if (p.circuitValid && p.keyClosed) {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else if (p.circuitMessage.includes('Short')) {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+      } else {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      }
+
+      document.getElementById('val-volt').textContent = `${p.currentV.toFixed(2)} V`;
+      document.getElementById('val-amp').textContent = `${p.currentI.toFixed(2)} A`;
+      document.getElementById('val-galv').textContent = `${p.galvDeflection.toFixed(1)} div`;
+      document.getElementById('val-lengths').textContent = `${p.jockeyPos.toFixed(1)} / ${(100 - p.jockeyPos).toFixed(1)}`;
+      document.getElementById('jockey-pos-label').textContent = `l = ${p.jockeyPos.toFixed(1)} cm`;
+
+      document.getElementById('key-state-pill').textContent = p.keyClosed ? 'CLOSED' : 'OPEN';
+      document.getElementById('key-state-pill').className = p.keyClosed
+        ? 'text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300'
+        : 'text-[11px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300';
+      document.getElementById('btn-toggle-key').textContent = p.keyClosed ? 'Remove Brass Plug' : 'Insert Brass Plug';
+
+      // Attach SVG event listeners
+      svg.querySelectorAll('[data-terminal]').forEach(el => {
+        el.addEventListener('click', () => handleTerminalClick(el.getAttribute('data-terminal')));
+      });
+      svg.querySelectorAll('[data-wire-idx]').forEach(el => {
+        el.addEventListener('click', () => {
+          const idx = parseInt(el.getAttribute('data-wire-idx'), 10);
+          p.wires.splice(idx, 1);
+          playTone(260, 0.06, 'triangle');
+          renderPhysicsBench();
+        });
+      });
+      const plugKeyEl = svg.querySelector('#svg-plug-key');
+      if (plugKeyEl) {
+        plugKeyEl.addEventListener('click', () => togglePlugKey());
+      }
+    }
+
+    function handleTerminalClick(termId) {
+      const p = state.physics;
+      if (!p.selectedTerminal) {
+        p.selectedTerminal = termId;
+        playTone(520, 0.05);
+        renderPhysicsBench();
+        return;
+      }
+      if (p.selectedTerminal === termId) {
+        p.selectedTerminal = null;
+        renderPhysicsBench();
+        return;
+      }
+      // Prevent duplicate wire
+      const exists = p.wires.some(w =>
+        (w.from === p.selectedTerminal && w.to === termId) ||
+        (w.from === termId && w.to === p.selectedTerminal)
+      );
+      if (!exists) {
+        const isPos = p.selectedTerminal.includes('pos') || termId.includes('pos') || termId === 'A_end';
+        const isNeg = p.selectedTerminal.includes('neg') || termId.includes('neg') || termId === 'B_end';
+        const color = isPos ? '#ef4444' : isNeg ? '#38bdf8' : '#f59e0b';
+        p.wires.push({ from: p.selectedTerminal, to: termId, color });
+        playTone(740, 0.07, 'sine');
+      }
+      p.selectedTerminal = null;
+      renderPhysicsBench();
+    }
+
+    function togglePlugKey() {
+      state.physics.keyClosed = !state.physics.keyClosed;
+      playTone(state.physics.keyClosed ? 640 : 320, 0.08, 'square', 0.05);
+      renderPhysicsBench();
+    }
+
+    function autoWirePhysics() {
+      if (state.examMode) {
+        showToast('Auto-Wire is disabled in Exam Mode! Connect wires manually.', 'warn');
+        return;
+      }
+      const p = state.physics;
+      p.selectedTerminal = null;
+      if (p.experiment === 'ohm') {
+        p.wires = [
+          { from: 'B_pos', to: 'A_pos', color: '#ef4444' },
+          { from: 'A_neg', to: 'R_1', color: '#f59e0b' },
+          { from: 'R_2', to: 'Rh_2', color: '#f59e0b' },
+          { from: 'Rh_1', to: 'K_2', color: '#f59e0b' },
+          { from: 'K_1', to: 'B_neg', color: '#38bdf8' },
+          { from: 'V_pos', to: 'R_1', color: '#ef4444' },
+          { from: 'V_neg', to: 'R_2', color: '#38bdf8' }
+        ];
+      } else {
+        p.wires = [
+          { from: 'B_pos', to: 'A_end', color: '#ef4444' },
+          { from: 'B_end', to: 'K_2', color: '#38bdf8' },
+          { from: 'K_1', to: 'B_neg', color: '#38bdf8' },
+          { from: 'C_mid', to: 'G_1', color: '#f59e0b' },
+          { from: 'G_2', to: 'J_pin', color: '#10b981' }
+        ];
+      }
+      playTone(880, 0.1);
+      showToast('Circuit wired! Now insert the Plug Key.', 'success');
+      renderPhysicsBench();
+    }
+
+    function renderPhysicsTable() {
+      const p = state.physics;
+      const head = document.getElementById('phys-table-head');
+      const body = document.getElementById('phys-table-body');
+
+      if (p.experiment === 'ohm') {
+        head.innerHTML = '<tr><th class="p-2">#</th><th class="p-2">V (Volt)</th><th class="p-2">I (Amp)</th><th class="p-2">R = V/I (Ω)</th></tr>';
+        if (!p.ohmReadings.length) {
+          body.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-slate-500 italic">No readings yet. Wire circuit &amp; click "+ Record Reading".</td></tr>';
+        } else {
+          body.innerHTML = p.ohmReadings.map((r, i) => `
+            <tr>
+              <td class="p-2 text-slate-400">${i + 1}</td>
+              <td class="p-2 font-mono text-sky-300">${r.v.toFixed(2)}</td>
+              <td class="p-2 font-mono text-emerald-300">${r.i.toFixed(2)}</td>
+              <td class="p-2 font-mono font-bold text-amber-300">${r.r.toFixed(2)}</td>
+            </tr>
+          `).join('');
+        }
+      } else {
+        head.innerHTML = '<tr><th class="p-2">R (Ω)</th><th class="p-2">l (cm)</th><th class="p-2">100−l</th><th class="p-2">X (Ω)</th></tr>';
+        if (!p.bridgeReadings.length) {
+          body.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-slate-500 italic">Find null point (G=0) &amp; click "+ Record Reading".</td></tr>';
+        } else {
+          body.innerHTML = p.bridgeReadings.map(r => `
+            <tr>
+              <td class="p-2 font-mono text-amber-300">${r.R}</td>
+              <td class="p-2 font-mono text-sky-300">${r.l.toFixed(1)}</td>
+              <td class="p-2 font-mono text-slate-300">${(100 - r.l).toFixed(1)}</td>
+              <td class="p-2 font-mono font-bold text-emerald-300">${r.X.toFixed(2)}</td>
+            </tr>
+          `).join('');
+        }
+      }
+      updateVIChart();
+    }
+
+    function switchPhysicsExperiment(exp) {
+      const p = state.physics;
+      p.experiment = exp;
+      p.wires = [];
+      p.selectedTerminal = null;
+      p.keyClosed = false;
+      document.getElementById('phys-verify-result').classList.add('hidden');
+      document.getElementById('input-phys-answer').value = '';
+
+      const isOhm = exp === 'ohm';
+      document.getElementById('btn-exp-ohm').className = isOhm
+        ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-sky-600 text-white shadow transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-700/80 text-slate-300 hover:text-white transition';
+      document.getElementById('btn-exp-bridge').className = !isOhm
+        ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-sky-600 text-white shadow transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-700/80 text-slate-300 hover:text-white transition';
+
+      document.getElementById('ctrl-ohm-rheostat').classList.toggle('hidden', !isOhm);
+      document.getElementById('ctrl-ohm-rheostat').classList.toggle('flex', isOhm);
+      document.getElementById('ctrl-bridge-rbox').classList.toggle('hidden', isOhm);
+      document.getElementById('ctrl-bridge-rbox').classList.toggle('flex', !isOhm);
+      document.getElementById('ctrl-bridge-jockey').classList.toggle('hidden', isOhm);
+
+      document.getElementById('readout-ohm').classList.toggle('hidden', !isOhm);
+      document.getElementById('readout-ohm').classList.toggle('grid', isOhm);
+      document.getElementById('readout-bridge').classList.toggle('hidden', isOhm);
+      document.getElementById('readout-bridge').classList.toggle('grid', !isOhm);
+
+      document.getElementById('phys-hint-text').innerHTML = isOhm
+        ? 'Series loop: <strong>Battery (+) → Ammeter (+)</strong>, <strong>Ammeter (−) → R1</strong>, <strong>R2 → Rh2</strong>, <strong>Rh1 → K2</strong>, <strong>K1 → Battery (−)</strong>. Parallel: <strong>Voltmeter (+) → R1</strong> and <strong>Voltmeter (−) → R2</strong>.'
+        : 'Power loop: <strong>Battery (+) → End A</strong>, <strong>End B → K2</strong>, <strong>K1 → Battery (−)</strong>. Detector: <strong>Center (C) → G1</strong> and <strong>G2 → Jockey (J)</strong>. Formula: <strong>X = R × (100 − l) / l</strong>.';
+
+      renderPhysicsBench();
+      renderPhysicsTable();
+    }
+
+    // ==================== CHEMISTRY ENGINE (QUALITATIVE SALT ANALYSIS) ====================
+    const SALTS = [
+      {
+        id: 'NH4Cl', name: 'Ammonium Chloride', formula: 'NH₄Cl',
+        cation: 'NH4+', anion: 'Cl-',
+        appearance: 'White Crystalline Solid',
+        solidColor: '#f8fafc',
+        soluble: true,
+        solColor: 'rgba(226, 232, 240, 0.28)',
+        flameColor: null,
+        flameObs: 'No characteristic flame color observed.',
+        tests: {
+          dry_heat: { fumes: '#e2e8f0', obs: 'White sublimate deposits on the upper cooler walls of the test tube (hints at NH₄⁺).' },
+          dil_H2SO4: { obs: 'No effervescence or colored gas evolved with dil. H₂SO₄ (CO₃²⁻ absent).' },
+          conc_H2SO4: { fumes: '#f1f5f9', obs: 'Colorless pungent-smelling HCl gas evolved! Forms dense white fumes with NH₄OH (indicates Cl⁻).' },
+          AgNO3: { ppt: '#ffffff', obs: 'Curdy white precipitate of AgCl formed! Soluble in excess NH₄OH (confirms Cl⁻).' },
+          BaCl2: { obs: 'No white precipitate formed with BaCl₂ (SO₄²⁻ absent).' },
+          FeSO4: { obs: 'No brown ring formed (NO₃⁻ absent).' },
+          NaOH: { fumes: '#e2e8f0', heatNeeded: true, obs: 'On heating with NaOH, pungent-smelling NH₃ gas evolves (turns moist red litmus blue — indicates NH₄⁺).' },
+          Nessler: { ppt: '#9a3412', liq: 'rgba(180, 83, 9, 0.55)', obs: 'Reddish-brown precipitate formed with Nessler\'s reagent! (Confirms NH₄⁺).' }
+        }
+      },
+      {
+        id: 'Pb(NO3)2', name: 'Lead Nitrate', formula: 'Pb(NO₃)₂',
+        cation: 'Pb2+', anion: 'NO3-',
+        appearance: 'Heavy White Crystalline Solid',
+        solidColor: '#f1f5f9',
+        soluble: true,
+        solColor: 'rgba(226, 232, 240, 0.30)',
+        flameColor: null,
+        flameObs: 'No distinct flame color (pale bluish-white tinge).',
+        tests: {
+          dry_heat: { fumes: '#b45309', obs: 'Crackling sound (decrepitation) with reddish-brown NO₂ fumes and yellow PbO residue! (Strong hint of Pb²⁺ and NO₃⁻).' },
+          dil_H2SO4: { obs: 'No gas evolved with dil. H₂SO₄ (CO₃²⁻ absent).' },
+          conc_H2SO4: { fumes: '#c2410c', obs: 'Reddish-brown pungent NO₂ fumes evolved, intensifying on heating! (Indicates NO₃⁻).' },
+          FeSO4: { brownRing: true, obs: 'Dark brown ring formed at the junction of the two liquid layers! (Confirms NO₃⁻).' },
+          dil_HCl: { ppt: '#f8fafc', obs: 'White precipitate of PbCl₂ formed (Group I cation Pb²⁺ present!).' },
+          KI: { ppt: '#facc15', liq: 'rgba(250, 204, 21, 0.38)', obs: 'Bright golden-yellow precipitate of PbI₂ formed! (Confirms Pb²⁺).' },
+          K2CrO4: { ppt: '#eab308', liq: 'rgba(234, 179, 8, 0.35)', obs: 'Yellow precipitate of PbCrO₄ formed, soluble in NaOH (Confirms Pb²⁺).' }
+        }
+      },
+      {
+        id: 'CuSO4', name: 'Copper Sulphate', formula: 'CuSO₄·5H₂O',
+        cation: 'Cu2+', anion: 'SO4^2-',
+        appearance: 'Blue Crystalline Solid',
+        solidColor: '#2563eb',
+        soluble: true,
+        solColor: 'rgba(59, 130, 246, 0.45)',
+        flameColor: '#10b981',
+        flameObs: 'Bluish-green flame observed! (Strong indication of Cu²⁺).',
+        tests: {
+          dry_heat: { fumes: '#cbd5e1', obs: 'Blue crystals lose water of crystallization and turn white anhydrous powder.' },
+          dil_H2SO4: { obs: 'No gas evolved with dil. H₂SO₄.' },
+          conc_H2SO4: { obs: 'No colored fumes or pungent gas evolved.' },
+          BaCl2: { ppt: '#ffffff', obs: 'Thick white precipitate of BaSO₄ formed, insoluble in dil. HCl! (Confirms SO₄²⁻).' },
+          NaOH: { ppt: '#38bdf8', obs: 'Pale blue gelatinous precipitate of Cu(OH)₂ formed (indicates Cu²⁺).' },
+          NH4OH: { liq: 'rgba(29, 78, 216, 0.85)', obs: 'Solution turns deep royal-blue due to [Cu(NH₃)₄]²⁺ complex! (Confirms Cu²⁺).' },
+          K4FeCN6: { ppt: '#7c2d12', liq: 'rgba(124, 45, 18, 0.45)', obs: 'Chocolate-brown precipitate of Cu₂[Fe(CN)₆] formed! (Confirms Cu²⁺).' }
+        }
+      },
+      {
+        id: 'ZnSO4', name: 'Zinc Sulphate', formula: 'ZnSO₄',
+        cation: 'Zn2+', anion: 'SO4^2-',
+        appearance: 'White Crystalline Solid',
+        solidColor: '#f8fafc',
+        soluble: true,
+        solColor: 'rgba(226, 232, 240, 0.25)',
+        flameColor: null,
+        flameObs: 'No characteristic flame color.',
+        tests: {
+          dry_heat: { obs: 'Residue turns slightly yellow when hot and white again on cooling (hints at Zn²⁺).' },
+          dil_H2SO4: { obs: 'No effervescence with dil. H₂SO₄.' },
+          conc_H2SO4: { obs: 'No gas or fumes evolved with conc. H₂SO₄.' },
+          BaCl2: { ppt: '#ffffff', obs: 'Thick white precipitate of BaSO₄ formed, insoluble in dil. HCl! (Confirms SO₄²⁻).' },
+          NaOH: { ppt: '#e2e8f0', obs: 'Gelatinous white precipitate of Zn(OH)₂ formed, soluble in excess NaOH (indicates Zn²⁺).' },
+          K4FeCN6: { ppt: '#bae6fd', liq: 'rgba(186, 230, 253, 0.45)', obs: 'Bluish-white precipitate of Zn₂[Fe(CN)₆] formed! (Confirms Zn²⁺).' }
+        }
+      },
+      {
+        id: 'Al2(SO4)3', name: 'Aluminium Sulphate', formula: 'Al₂(SO₄)₃',
+        cation: 'Al3+', anion: 'SO4^2-',
+        appearance: 'White Amorphous Powder',
+        solidColor: '#f1f5f9',
+        soluble: true,
+        solColor: 'rgba(226, 232, 240, 0.30)',
+        flameColor: null,
+        flameObs: 'No characteristic flame color.',
+        tests: {
+          dry_heat: { obs: 'White infusible residue remains on heating.' },
+          dil_H2SO4: { obs: 'No gas evolved with dil. H₂SO₄.' },
+          conc_H2SO4: { obs: 'No fumes evolved with conc. H₂SO₄.' },
+          BaCl2: { ppt: '#ffffff', obs: 'Thick white precipitate of BaSO₄ formed, insoluble in dil. HCl! (Confirms SO₄²⁻).' },
+          NH4OH: { ppt: '#f8fafc', obs: 'Gelatinous white precipitate of Al(OH)₃ formed (Group III cation Al³⁺ confirmed!).' },
+          NaOH: { ppt: '#f8fafc', obs: 'White gelatinous precipitate of Al(OH)₃ formed, soluble in excess NaOH.' }
+        }
+      },
+      {
+        id: 'CaCO3', name: 'Calcium Carbonate', formula: 'CaCO₃',
+        cation: 'Ca2+', anion: 'CO3^2-',
+        appearance: 'White Chalky Powder',
+        solidColor: '#ffffff',
+        soluble: false,
+        solColor: 'rgba(241, 245, 249, 0.42)',
+        flameColor: '#ef4444',
+        flameObs: 'Brick-red flame observed! (Strong confirmation of Ca²⁺).',
+        tests: {
+          dry_heat: { obs: 'Colorless odorless CO₂ gas slowly released on strong heating.' },
+          dil_H2SO4: { bubbles: true, obs: 'Brisk effervescence of colorless, odorless CO₂ gas evolved! (Indicates CO₃²⁻).' },
+          LimeWater: { ppt: '#f8fafc', liq: 'rgba(248, 250, 252, 0.65)', obs: 'Evolved gas turns Lime Water milky due to CaCO₃ formation! (Confirms CO₃²⁻).' },
+          AmOxalate: { ppt: '#ffffff', obs: 'White precipitate of Calcium Oxalate formed with (NH₄)₂C₂O₄! (Confirms Ca²⁺).' }
+        }
+      },
+      {
+        id: 'BaCl2', name: 'Barium Chloride', formula: 'BaCl₂',
+        cation: 'Ba2+', anion: 'Cl-',
+        appearance: 'White Crystalline Solid',
+        solidColor: '#f8fafc',
+        soluble: true,
+        solColor: 'rgba(226, 232, 240, 0.28)',
+        flameColor: '#84cc16',
+        flameObs: 'Persistent Apple-Green flame observed! (Strong confirmation of Ba²⁺).',
+        tests: {
+          dry_heat: { obs: 'No colored fumes or sublimation observed.' },
+          dil_H2SO4: { ppt: '#ffffff', obs: 'No gas evolved, but immediate white precipitate of BaSO₄ appears!' },
+          conc_H2SO4: { fumes: '#f1f5f9', obs: 'Colorless pungent HCl gas evolved (dense white fumes with NH₄OH — indicates Cl⁻).' },
+          AgNO3: { ppt: '#ffffff', obs: 'Curdy white precipitate of AgCl formed! Soluble in NH₄OH (Confirms Cl⁻).' },
+          K2CrO4: { ppt: '#facc15', liq: 'rgba(250, 204, 21, 0.45)', obs: 'Bright yellow precipitate of BaCrO₄ formed, insoluble in acetic acid! (Confirms Ba²⁺).' }
+        }
+      }
+    ];
+
+    const ANION_REAGENTS = [
+      { id: 'dil_H2SO4', label: 'dil. H₂SO₄', sub: 'Preliminary' },
+      { id: 'conc_H2SO4', label: 'conc. H₂SO₄', sub: 'Cl⁻ / NO₃⁻' },
+      { id: 'AgNO3', label: 'AgNO₃', sub: 'Halide Test' },
+      { id: 'BaCl2', label: 'BaCl₂', sub: 'Sulphate Test' },
+      { id: 'FeSO4', label: 'FeSO₄ + H₂SO₄', sub: 'Brown Ring' },
+      { id: 'LimeWater', label: 'Lime Water', sub: 'CO₂ Test' }
+    ];
+
+    const CATION_REAGENTS = [
+      { id: 'NaOH', label: 'NaOH', sub: 'NH₄⁺ / Zn²⁺' },
+      { id: 'NH4OH', label: 'NH₄OH', sub: 'Group III / Cu²⁺' },
+      { id: 'dil_HCl', label: 'dil. HCl', sub: 'Group I (Pb²⁺)' },
+      { id: 'Nessler', label: "Nessler's", sub: 'NH₄⁺ Confirm' },
+      { id: 'KI', label: 'KI Solution', sub: 'Pb²⁺ Confirm' },
+      { id: 'K2CrO4', label: 'K₂CrO₄', sub: 'Ba²⁺ / Pb²⁺' },
+      { id: 'K4FeCN6', label: 'K₄[Fe(CN)₆]', sub: 'Cu²⁺ / Zn²⁺' },
+      { id: 'AmOxalate', label: '(NH₄)₂C₂O₄', sub: 'Ca²⁺ Confirm' }
+    ];
+
+    function initReagentButtons() {
+      const aGrid = document.getElementById('anion-reagents-grid');
+      const cGrid = document.getElementById('cation-reagents-grid');
+      aGrid.innerHTML = ANION_REAGENTS.map(r => `
+        <button data-reagent="${r.id}" class="reagent-btn text-left p-2 rounded-xl bg-slate-900/90 hover:bg-amber-950/50 border border-slate-700 hover:border-amber-500/60 transition">
+          <div class="text-xs font-bold text-amber-200">${r.label}</div>
+          <div class="text-[10px] text-slate-400">${r.sub}</div>
+        </button>
+      `).join('');
+      cGrid.innerHTML = CATION_REAGENTS.map(r => `
+        <button data-reagent="${r.id}" class="reagent-btn text-left p-2 rounded-xl bg-slate-900/90 hover:bg-sky-950/50 border border-slate-700 hover:border-sky-500/60 transition">
+          <div class="text-xs font-bold text-sky-200">${r.label}</div>
+          <div class="text-[10px] text-slate-400">${r.sub}</div>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.reagent-btn').forEach(btn => {
+        btn.addEventListener('click', () => addReagent(btn.getAttribute('data-reagent')));
+      });
+    }
+
+    function getCurrentSalt() {
+      return SALTS[state.chemistry.saltIndex];
+    }
+
+    function updateTubeVisuals(effect = {}) {
+      const c = state.chemistry;
+      const salt = getCurrentSalt();
+      const liq = document.getElementById('svg-liquid');
+      const mound = document.getElementById('svg-salt-mound');
+      const ppt = document.getElementById('svg-precipitate');
+      const ring = document.getElementById('svg-brown-ring');
+      const bubblesG = document.getElementById('svg-bubbles');
+      const fumesG = document.getElementById('svg-fumes');
+      const flameG = document.getElementById('svg-flame');
+      const flameOuter = document.getElementById('svg-flame-outer');
+      const flameWire = document.getElementById('svg-flame-wire');
+
+      // Salt mound
+      if (c.hasSalt && !c.hasWater && c.reagentsAdded.length === 0) {
+        mound.setAttribute('fill', salt.solidColor);
+        mound.setAttribute('opacity', '1');
+      } else if (c.hasSalt && !salt.soluble && c.reagentsAdded.length === 0) {
+        mound.setAttribute('fill', salt.solidColor);
+        mound.setAttribute('opacity', '0.85');
+      } else {
+        mound.setAttribute('opacity', '0');
+      }
+
+      // Liquid level & color
+      const liqHeight = c.hasWater || c.reagentsAdded.length > 0
+        ? Math.min(135, 55 + (c.hasWater ? 35 : 0) + c.reagentsAdded.length * 16)
+        : 0;
+      liq.setAttribute('y', String(240 - liqHeight));
+      liq.setAttribute('height', String(liqHeight));
+      if (effect.liq) {
+        liq.setAttribute('fill', effect.liq);
+      } else if (c.hasSalt && (c.hasWater || c.reagentsAdded.length > 0)) {
+        liq.setAttribute('fill', salt.solColor);
+      } else if (liqHeight > 0) {
+        liq.setAttribute('fill', 'rgba(186, 230, 253, 0.32)');
+      }
+
+      // Precipitate
+      if (effect.ppt) {
+        ppt.setAttribute('fill', effect.ppt);
+        ppt.setAttribute('opacity', '0.95');
+      } else if (!c.hasSalt && c.reagentsAdded.length === 0) {
+        ppt.setAttribute('opacity', '0');
+      }
+
+      // Brown ring
+      if (effect.brownRing) {
+        ring.setAttribute('opacity', '0.95');
+      } else if (c.reagentsAdded.length === 0) {
+        ring.setAttribute('opacity', '0');
+      }
+
+      // Effervescence bubbles
+      if (effect.bubbles) {
+        bubblesG.innerHTML = Array.from({length: 10}, (_, i) =>
+          `<circle cx="${148 + (i * 5) % 44}" cy="${225 - (i % 3) * 8}" r="${2.5 + (i % 3)}" fill="rgba(255,255,255,0.85)" class="bubble" style="animation-delay:${(i*0.11).toFixed(2)}s"/>`
+        ).join('');
+        playFizz();
+      } else if (c.reagentsAdded.length === 0) {
+        bubblesG.innerHTML = '';
+      }
+
+      // Fumes
+      if (effect.fumes) {
+        fumesG.innerHTML = Array.from({length: 6}, (_, i) =>
+          `<circle cx="${158 + (i * 7) % 26}" cy="52" r="${9 + (i % 4) * 3}" fill="${effect.fumes}" class="fume" style="animation-delay:${(i*0.35).toFixed(2)}s"/>`
+        ).join('');
+      } else if (c.reagentsAdded.length === 0) {
+        fumesG.innerHTML = '';
+      }
+
+      // Burner Flame & Flame Test Color
+      const showFlame = c.isHeating || c.flameTestActive;
+      flameG.setAttribute('opacity', showFlame ? '1' : '0');
+      flameWire.setAttribute('opacity', c.flameTestActive ? '1' : '0');
+      if (c.flameTestActive && salt.flameColor) {
+        flameOuter.setAttribute('fill', salt.flameColor);
+      } else {
+        flameOuter.setAttribute('fill', '#38bdf8');
+      }
+
+      // Contents pill
+      const parts = [];
+      if (c.hasSalt) parts.push('Salt');
+      if (c.hasWater) parts.push('H₂O');
+      if (c.reagentsAdded.length) parts.push(...c.reagentsAdded.slice(-2));
+      document.getElementById('tube-contents-pill').textContent = parts.length ? parts.join(' + ') : 'Empty Tube';
+      document.getElementById('burner-btn-text').textContent = c.isHeating ? 'Burner ON' : 'Heat Tube';
+    }
+
+    function animateDrop(color = '#38bdf8') {
+      const dropsG = document.getElementById('svg-drops');
+      dropsG.innerHTML = `<circle cx="170" cy="40" r="5" fill="${color}" class="drop-anim"/>`;
+      playTone(680, 0.06, 'sine');
+      setTimeout(() => { dropsG.innerHTML = ''; }, 460);
+    }
+
+    function logChemObservation(action, obs) {
+      const c = state.chemistry;
+      document.getElementById('chem-obs-text').innerHTML = `<strong>${action}:</strong> ${obs}`;
+      c.logs.unshift({ action, obs, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      renderChemLogs();
+    }
+
+    function renderChemLogs() {
+      const c = state.chemistry;
+      const list = document.getElementById('chem-log-list');
+      const nb = document.getElementById('notebook-chem-summary');
+      if (!c.logs.length) {
+        list.innerHTML = '<div class="text-slate-500 italic">No tests performed yet.</div>';
+        nb.innerHTML = '<p class="text-slate-500 italic">Perform tests in the Chemistry Lab to populate your record here.</p>';
+        return;
+      }
+      const html = c.logs.map(l => `
+        <div class="bg-slate-900/75 border border-slate-700/60 rounded-lg px-2.5 py-1.5">
+          <span class="font-bold text-emerald-300">${l.action}</span>
+          <span class="text-slate-500 text-[10px] ml-1">${l.time}</span>
+          <div class="text-slate-300 mt-0.5">${l.obs}</div>
+        </div>
+      `).join('');
+      list.innerHTML = html;
+      nb.innerHTML = html;
+    }
+
+    function addReagent(reagentId) {
+      const c = state.chemistry;
+      const salt = getCurrentSalt();
+      c.flameTestActive = false;
+      if (!c.hasSalt) {
+        showToast('Add a pinch of the Unknown Salt to the test tube first!', 'warn');
+        return;
+      }
+      animateDrop();
+      const labelObj = [...ANION_REAGENTS, ...CATION_REAGENTS].find(r => r.id === reagentId);
+      const label = labelObj ? labelObj.label : reagentId;
+      c.reagentsAdded.push(label);
+
+      const testOutcome = salt.tests[reagentId];
+      if (testOutcome) {
+        if (testOutcome.heatNeeded && !c.isHeating) {
+          updateTubeVisuals({});
+          logChemObservation(`+ ${label}`, 'Mixed with salt. Now click "Heat Tube" to observe gas evolution!');
+        } else {
+          updateTubeVisuals(testOutcome);
+          logChemObservation(`+ ${label}`, testOutcome.obs);
+        }
+      } else {
+        updateTubeVisuals({});
+        logChemObservation(`+ ${label}`, 'No visible precipitate, color change, or gas evolved.');
+      }
+    }
+
+    function washTestTube() {
+      const c = state.chemistry;
+      c.hasSalt = false;
+      c.hasWater = false;
+      c.reagentsAdded = [];
+      c.isHeating = false;
+      c.flameTestActive = false;
+      playTone(420, 0.08, 'sine');
+      updateTubeVisuals({});
+      document.getElementById('chem-obs-text').innerHTML = 'Test tube rinsed clean with distilled water. Click <strong>Add Salt</strong> for your next test.';
+    }
+
+    function loadNewUnknownSalt() {
+      const c = state.chemistry;
+      let next = Math.floor(Math.random() * SALTS.length);
+      if (next === c.saltIndex) next = (next + 1) % SALTS.length;
+      c.saltIndex = next;
+      c.logs = [];
+      washTestTube();
+      const salt = getCurrentSalt();
+      document.getElementById('chem-salt-label').textContent = `Unknown Salt Sample #${next + 1}`;
+      document.getElementById('chem-appearance-badge').textContent = `Appearance: ${salt.appearance}`;
+      document.getElementById('select-cation').value = '';
+      document.getElementById('select-anion').value = '';
+      document.getElementById('chem-verify-result').classList.add('hidden');
+      renderChemLogs();
+      showToast('New unknown salt loaded! Run dry & wet tests to identify it.', 'info');
+    }
+
+    // ==================== V-I CHART & VIVA VOCE ====================
+    let viChart = null;
+    function updateVIChart() {
+      const canvas = document.getElementById('vi-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const pts = state.physics.ohmReadings
+        .slice()
+        .sort((a, b) => a.i - b.i)
+        .map(r => ({ x: Number(r.i.toFixed(2)), y: Number(r.v.toFixed(2)) }));
+
+      if (viChart) viChart.destroy();
+      viChart = new Chart(canvas, {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: 'Recorded (I, V) Points',
+            data: pts,
+            showLine: true,
+            borderColor: '#38bdf8',
+            backgroundColor: '#34d399',
+            pointRadius: 5,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              title: { display: true, text: 'Current I (Ampere)', color: '#94a3b8' },
+              ticks: { color: '#94a3b8' },
+              grid: { color: 'rgba(148,163,184,0.12)' },
+              beginAtZero: true
+            },
+            y: {
+              title: { display: true, text: 'Potential Difference V (Volt)', color: '#94a3b8' },
+              ticks: { color: '#94a3b8' },
+              grid: { color: 'rgba(148,163,184,0.12)' },
+              beginAtZero: true
+            }
+          },
+          plugins: {
+            legend: { labels: { color: '#e2e8f0' } }
+          }
+        }
+      });
+    }
+
+    const VIVA_QUESTIONS = [
+      {
+        id: 'q1', subject: 'Physics',
+        q: 'Why is an Ammeter always connected in series while a Voltmeter is connected in parallel?',
+        options: [
+          'Ammeter has very low resistance; Voltmeter has very high resistance',
+          'Ammeter has very high resistance; Voltmeter has very low resistance',
+          'Both have equal resistance for safety'
+        ],
+        correct: 0,
+        explain: 'An ideal ammeter has near-zero resistance so it does not reduce circuit current; a voltmeter has very high resistance so it draws negligible current in parallel.'
+      },
+      {
+        id: 'q2', subject: 'Physics',
+        q: 'Why is the 100 cm Meter Bridge wire made of Manganin or Constantan?',
+        options: [
+          'It has very low melting point',
+          'High resistivity and very low temperature coefficient of resistance',
+          'It is cheaper than copper'
+        ],
+        correct: 1,
+        explain: 'Manganin/Constantan maintains nearly constant resistance even when slightly heated by current.'
+      },
+      {
+        id: 'q3', subject: 'Physics',
+        q: 'Why should the jockey be tapped gently rather than rubbed hard along the Meter Bridge wire?',
+        options: [
+          'Rubbing alters wire thickness and makes cross-section non-uniform',
+          'Rubbing reverses battery polarity',
+          'Rubbing increases battery voltage'
+        ],
+        correct: 0,
+        explain: 'The Meter Bridge principle assumes uniform cross-sectional area so resistance is strictly proportional to length.'
+      },
+      {
+        id: 'q4', subject: 'Physics',
+        q: 'What does the slope of a V (y-axis) vs. I (x-axis) graph represent?',
+        options: ['Conductance (1/R)', 'Resistance (R)', 'Electric Power (P)'],
+        correct: 1,
+        explain: 'From Ohm\'s Law V = IR, the slope ΔV/ΔI equals the resistance R.'
+      },
+      {
+        id: 'q5', subject: 'Chemistry',
+        q: 'Which reagent confirms the presence of Ammonium ion (NH₄⁺) by giving a reddish-brown precipitate?',
+        options: ['BaCl₂ solution', "Nessler's reagent (K₂HgI₄)", 'AgNO₃ solution'],
+        correct: 1,
+        explain: "Nessler's reagent reacts with NH₄⁺ / NH₃ in alkaline medium to form a characteristic reddish-brown precipitate."
+      },
+      {
+        id: 'q6', subject: 'Chemistry',
+        q: 'In the Brown Ring Test for Nitrate (NO₃⁻), what is the formula of the brown ring complex?',
+        options: ['[Fe(H₂O)₅(NO)]SO₄', 'Fe₂(SO₄)₃', 'PbI₂'],
+        correct: 0,
+        explain: 'Freshly prepared FeSO₄ reduces NO₃⁻ to NO, which complexes with Fe²⁺ to form nitrosoferrous sulphate [Fe(H₂O)₅(NO)]²⁺.'
+      },
+      {
+        id: 'q7', subject: 'Chemistry',
+        q: 'An unknown salt gives a persistent Apple-Green flame. Which cation is present?',
+        options: ['Ca²⁺ (Calcium)', 'Cu²⁺ (Copper)', 'Ba²⁺ (Barium)'],
+        correct: 2,
+        explain: 'Ba²⁺ gives an apple-green flame, Ca²⁺ gives brick-red, and Cu²⁺ gives bluish-green.'
+      },
+      {
+        id: 'q8', subject: 'Chemistry',
+        q: 'Why is BaCl₂ precipitate tested with dil. HCl when confirming Sulphate (SO₄²⁻)?',
+        options: [
+          'To dissolve BaSO₄',
+          'BaSO₄ is insoluble in dil. HCl, distinguishing it from BaCO₃/BaSO₃ which dissolve',
+          'To produce a yellow color'
+        ],
+        correct: 1,
+        explain: 'BaSO₄ stays completely insoluble in dilute HCl, whereas white precipitates like BaCO₃ dissolve.'
+      }
+    ];
+
+    function renderViva() {
+      const container = document.getElementById('viva-questions-container');
+      let score = 0;
+      container.innerHTML = VIVA_QUESTIONS.map((vq, idx) => {
+        const chosen = state.viva.answers[vq.id];
+        const answered = chosen !== undefined;
+        if (answered && chosen === vq.correct) score++;
+        return `
+          <div class="bg-slate-900/80 border border-slate-700/70 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${vq.subject === 'Physics' ? 'bg-sky-500/20 text-sky-300' : 'bg-emerald-500/20 text-emerald-300'}">${vq.subject} · Q${idx + 1}</span>
+            </div>
+            <p class="text-xs font-semibold text-slate-100 leading-snug">${vq.q}</p>
+            <div class="space-y-1.5">
+              ${vq.options.map((opt, oi) => {
+                let cls = 'bg-slate-800 border-slate-700 text-slate-300 hover:border-sky-500/60';
+                if (answered) {
+                  if (oi === vq.correct) cls = 'bg-emerald-950/70 border-emerald-500 text-emerald-200';
+                  else if (oi === chosen) cls = 'bg-rose-950/70 border-rose-500 text-rose-200';
+                }
+                return `<button data-viva-q="${vq.id}" data-viva-opt="${oi}" class="viva-opt-btn w-full text-left px-2.5 py-1.5 rounded-lg border text-xs transition ${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${answered ? `<div class="text-[11px] text-slate-400 bg-slate-800/70 rounded-lg p-2">${vq.explain}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      document.getElementById('viva-score-badge').textContent = `Score: ${score} / ${VIVA_QUESTIONS.length}`;
+
+      container.querySelectorAll('.viva-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.getAttribute('data-viva-q');
+          const opt = parseInt(btn.getAttribute('data-viva-opt'), 10);
+          state.viva.answers[qid] = opt;
+          const qObj = VIVA_QUESTIONS.find(x => x.id === qid);
+          playTone(opt === qObj.correct ? 760 : 220, 0.09);
+          renderViva();
+        });
+      });
+    }
+
+    // ==================== TAB & MODE SWITCHING ====================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['physics', 'chemistry', 'notebook'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-sky-600 text-white shadow'
+          : 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white';
+      });
+      if (tab === 'notebook') updateVIChart();
+    }
+
+    function updateModeUI() {
+      const ex = state.examMode;
+      document.getElementById('mode-label').textContent = ex ? 'Exam Mode' : 'Practice Mode';
+      document.getElementById('btn-mode-toggle').className = ex
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-500/50 bg-rose-500/20 text-rose-200 hover:bg-rose-500/30 transition flex items-center gap-1.5'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 transition flex items-center gap-1.5';
+      document.getElementById('phys-hint-box').classList.toggle('hidden', ex);
+      document.getElementById('chem-hint-box').classList.toggle('hidden', ex);
+      document.getElementById('btn-phys-autowire').classList.toggle('opacity-40', ex);
+    }
+
+    // ==================== EVENT WIRING ====================
+    document.getElementById('tab-physics').addEventListener('click', () => switchTab('physics'));
+    document.getElementById('tab-chemistry').addEventListener('click', () => switchTab('chemistry'));
+    document.getElementById('tab-notebook').addEventListener('click', () => switchTab('notebook'));
+
+    document.getElementById('btn-mode-toggle').addEventListener('click', () => {
+      state.examMode = !state.examMode;
+      updateModeUI();
+      showToast(state.examMode ? 'Exam Mode ON: Hints & Auto-Wire disabled.' : 'Practice Mode ON: Guides & Auto-Wire enabled.', 'info');
+    });
+
+    document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById('sound-icon');
+      icon.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
+      if (window.lucide) lucide.createIcons();
+    });
+
+    // Physics Controls
+    document.getElementById('btn-exp-ohm').addEventListener('click', () => switchPhysicsExperiment('ohm'));
+    document.getElementById('btn-exp-bridge').addEventListener('click', () => switchPhysicsExperiment('bridge'));
+    document.getElementById('btn-phys-autowire').addEventListener('click', autoWirePhysics);
+    document.getElementById('btn-phys-clear-wires').addEventListener('click', () => {
+      state.physics.wires = [];
+      state.physics.selectedTerminal = null;
+      playTone(240, 0.08);
+      renderPhysicsBench();
+    });
+    document.getElementById('btn-phys-new-unknown').addEventListener('click', () => {
+      state.physics.unknownOhm = Number((2.5 + Math.random() * 7.5).toFixed(1));
+      state.physics.unknownBridge = Number((2.0 + Math.random() * 10.0).toFixed(1));
+      state.physics.ohmReadings = [];
+      state.physics.bridgeReadings = [];
+      document.getElementById('phys-verify-result').classList.add('hidden');
+      document.getElementById('input-phys-answer').value = '';
+      renderPhysicsBench();
+      renderPhysicsTable();
+      showToast('Loaded a brand-new unknown resistance coil!', 'info');
+    });
+    document.getElementById('btn-toggle-key').addEventListener('click', togglePlugKey);
+    document.getElementById('slider-battery').addEventListener('input', e => {
+      state.physics.voltage = Number(e.target.value);
+      document.getElementById('battery-val-label').textContent = `${state.physics.voltage.toFixed(1)} V`;
+      renderPhysicsBench();
+    });
+    document.getElementById('slider-rheostat').addEventListener('input', e => {
+      state.physics.rheostat = Number(e.target.value);
+      document.getElementById('rheostat-val-label').textContent = `${state.physics.rheostat} Ω`;
+      renderPhysicsBench();
+    });
+    document.getElementById('slider-jockey').addEventListener('input', e => {
+      state.physics.jockeyPos = Number(e.target.value);
+      renderPhysicsBench();
+    });
+    document.querySelectorAll('.rbox-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.physics.rBox = Number(btn.getAttribute('data-rbox'));
+        document.getElementById('rbox-val-label').textContent = `${state.physics.rBox} Ω`;
+        document.querySelectorAll('.rbox-btn').forEach(b => {
+          b.className = Number(b.getAttribute('data-rbox')) === state.physics.rBox
+            ? 'rbox-btn py-1 rounded text-xs font-bold bg-amber-600 text-white transition'
+            : 'rbox-btn py-1 rounded text-xs font-bold bg-slate-700 text-slate-200 hover:bg-amber-600 transition';
+        });
+        renderPhysicsBench();
+      });
+    });
+
+    document.getElementById('btn-record-phys').addEventListener('click', () => {
+      const p = state.physics;
+      if (!p.circuitValid || !p.keyClosed) {
+        showToast('Complete the circuit and insert the Plug Key first!', 'warn');
+        return;
+      }
+      if (p.experiment === 'ohm') {
+        if (p.currentI <= 0.001) return;
+        p.ohmReadings.push({ v: p.currentV, i: p.currentI, r: p.currentV / p.currentI });
+        playTone(820, 0.07);
+        renderPhysicsTable();
+        showToast('Ohm\'s Law reading recorded!', 'success');
+      } else {
+        if (Math.abs(p.galvDeflection) > 0.5) {
+          showToast('Slide the Jockey until Galvanometer reads 0.0 div (Null Point) first!', 'warn');
+          return;
+        }
+        const X = p.rBox * (100 - p.jockeyPos) / p.jockeyPos;
+        p.bridgeReadings.push({ R: p.rBox, l: p.jockeyPos, X });
+        playTone(820, 0.07);
+        renderPhysicsTable();
+        showToast(`Null point recorded! Calculated X = ${X.toFixed(2)} Ω`, 'success');
+      }
+    });
+
+    document.getElementById('btn-clear-phys-table').addEventListener('click', () => {
+      if (state.physics.experiment === 'ohm') state.physics.ohmReadings = [];
+      else state.physics.bridgeReadings = [];
+      renderPhysicsTable();
+    });
+
+    document.getElementById('btn-verify-phys').addEventListener('click', () => {
+      const val = parseFloat(document.getElementById('input-phys-answer').value);
+      const box = document.getElementById('phys-verify-result');
+      if (isNaN(val) || val <= 0) {
+        showToast('Enter a valid positive resistance value in Ω.', 'warn');
+        return;
+      }
+      const actual = state.physics.experiment === 'ohm' ? state.physics.unknownOhm : state.physics.unknownBridge;
+      const err = Math.abs((val - actual) / actual) * 100;
+      box.classList.remove('hidden');
+      if (err <= 5) {
+        box.className = 'text-xs rounded-lg p-2.5 bg-emerald-950/70 border border-emerald-500/50 text-emerald-200';
+        box.innerHTML = `<strong>Excellent!</strong> Your value (${val.toFixed(2)} Ω) is within ${err.toFixed(1)}% of the true coil resistance (${actual.toFixed(2)} Ω).`;
+        playTone(900, 0.14);
+      } else {
+        box.className = 'text-xs rounded-lg p-2.5 bg-rose-950/70 border border-rose-500/50 text-rose-200';
+        box.innerHTML = `<strong>Not quite (${err.toFixed(1)}% error).</strong> Take 2–3 careful readings and calculate the mean before submitting again.`;
+        playTone(220, 0.14);
+      }
+    });
+
+    // Chemistry Controls
+    document.getElementById('btn-chem-new-salt').addEventListener('click', loadNewUnknownSalt);
+    document.getElementById('btn-chem-wash').addEventListener('click', washTestTube);
+    document.getElementById('btn-add-salt').addEventListener('click', () => {
+      const c = state.chemistry;
+      const salt = getCurrentSalt();
+      c.hasSalt = true;
+      c.flameTestActive = false;
+      playTone(540, 0.06);
+      updateTubeVisuals({});
+      logChemObservation('Added Salt', `Placed a pinch of ${salt.appearance} into the test tube.`);
+    });
+    document.getElementById('btn-add-water').addEventListener('click', () => {
+      const c = state.chemistry;
+      const salt = getCurrentSalt();
+      c.hasWater = true;
+      c.flameTestActive = false;
+      animateDrop('#bae6fd');
+      updateTubeVisuals({});
+      if (c.hasSalt) {
+        logChemObservation('+ Distilled Water', salt.soluble
+          ? 'Salt dissolves completely to form a clear Original Solution (O.S.).'
+          : 'Salt is insoluble in cold water (forms a milky white suspension — hints at Carbonate!).');
+      } else {
+        logChemObservation('+ Distilled Water', 'Added distilled water to empty test tube.');
+      }
+    });
+    document.getElementById('btn-toggle-burner').addEventListener('click', () => {
+      const c = state.chemistry;
+      const salt = getCurrentSalt();
+      c.isHeating = !c.isHeating;
+      c.flameTestActive = false;
+      playTone(c.isHeating ? 380 : 240, 0.08);
+      if (c.isHeating && c.hasSalt) {
+        if (!c.hasWater && c.reagentsAdded.length === 0 && salt.tests.dry_heat) {
+          updateTubeVisuals(salt.tests.dry_heat);
+          logChemObservation('Dry Heating', salt.tests.dry_heat.obs);
+        } else if (c.reagentsAdded.includes('NaOH') && salt.tests.NaOH) {
+          updateTubeVisuals(salt.tests.NaOH);
+          logChemObservation('Heated with NaOH', salt.tests.NaOH.obs);
+        } else {
+          updateTubeVisuals({});
+          logChemObservation('Heating', 'Warming the mixture gently over the Bunsen flame.');
+        }
+      } else {
+        updateTubeVisuals({});
+      }
+    });
+    document.getElementById('btn-flame-test').addEventListener('click', () => {
+      const c = state.chemistry;
+      const salt = getCurrentSalt();
+      if (!c.hasSalt) {
+        showToast('Add a pinch of Unknown Salt first to perform the Flame Test!', 'warn');
+        return;
+      }
+      c.flameTestActive = true;
+      c.isHeating = false;
+      playTone(620, 0.1);
+      updateTubeVisuals({});
+      logChemObservation('Flame Test', salt.flameObs);
+    });
+    document.getElementById('btn-clear-chem-log').addEventListener('click', () => {
+      state.chemistry.logs = [];
+      renderChemLogs();
+    });
+    document.getElementById('btn-verify-salt').addEventListener('click', () => {
+      const cat = document.getElementById('select-cation').value;
+      const ani = document.getElementById('select-anion').value;
+      const box = document.getElementById('chem-verify-result');
+      if (!cat || !ani) {
+        showToast('Select both a Cation (+) and an Anion (−) before submitting.', 'warn');
+        return;
+      }
+      const salt = getCurrentSalt();
+      const catOk = cat === salt.cation;
+      const aniOk = ani === salt.anion;
+      box.classList.remove('hidden');
+      if (catOk && aniOk) {
+        box.className = 'text-xs rounded-lg p-3 bg-emerald-950/75 border border-emerald-500/60 text-emerald-200';
+        box.innerHTML = `<strong>Correct Identification!</strong> The unknown salt is <strong>${salt.name} (${salt.formula})</strong>. Great practical work!`;
+        playTone(920, 0.16);
+      } else {
+        box.className = 'text-xs rounded-lg p-3 bg-rose-950/75 border border-rose-500/60 text-rose-200';
+        box.innerHTML = `<strong>Check your tests:</strong> Cation is ${catOk ? 'Correct ✓' : 'Incorrect ✗'} · Anion is ${aniOk ? 'Correct ✓' : 'Incorrect ✗'}. Wash the tube and run confirmatory tests again.`;
+        playTone(210, 0.15);
+      }
+    });
+
+    document.getElementById('btn-print-record').addEventListener('click', () => window.print());
+    document.getElementById('btn-reset-viva').addEventListener('click', () => {
+      state.viva.answers = {};
+      renderViva();
+      showToast('Viva Voce reset!', 'info');
+    });
+
+    // ==================== INITIALIZE APP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      initReagentButtons();
+      switchPhysicsExperiment('ohm');
+      const initSalt = getCurrentSalt();
+      document.getElementById('chem-salt-label').textContent = 'Unknown Salt Sample #1';
+      document.getElementById('chem-appearance-badge').textContent = `Appearance: ${initSalt.appearance}`;
+      updateTubeVisuals({});
+      renderViva();
+      updateModeUI();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
